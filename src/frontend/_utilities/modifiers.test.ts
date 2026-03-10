@@ -9,11 +9,35 @@ import {
 describe('Modifiers', () => {
 	// ── truncateWords ────────────────────────────────────────────────
 
-	it('truncates to word count when input has simple spaces', () => {
+	it('truncates to word count when input has normal single spaces', () => {
 		const modifier = getModifier('truncateWords');
 		expect(modifier).toBeDefined();
 		expect(modifier!('The quick brown fox jumps', 3)).toBe(
 			'The quick brown...',
+		);
+	});
+
+	it('truncates when input has multiple consecutive spaces', () => {
+		const modifier = getModifier('truncateWords');
+		expect(modifier).toBeDefined();
+		expect(modifier!('hello   world  foo  bar', 3)).toBe(
+			'hello world foo...',
+		);
+	});
+
+	it('truncates when input has leading whitespace', () => {
+		const modifier = getModifier('truncateWords');
+		expect(modifier).toBeDefined();
+		expect(modifier!('  hello world foo bar', 3)).toBe(
+			'hello world foo...',
+		);
+	});
+
+	it('truncates when input has trailing whitespace', () => {
+		const modifier = getModifier('truncateWords');
+		expect(modifier).toBeDefined();
+		expect(modifier!('hello world foo bar  ', 3)).toBe(
+			'hello world foo...',
 		);
 	});
 

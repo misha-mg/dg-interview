@@ -107,7 +107,8 @@ class Modifiers {
 						$ellipsis = $args[1];
 					}
 
-					$words = explode( ' ', $value );
+					$trimmed_value = trim( $value );
+					$words         = '' === $trimmed_value ? array() : preg_split( '/\s+/', $trimmed_value );
 					if ( count( $words ) <= $word_count ) {
 						return $value;
 					}

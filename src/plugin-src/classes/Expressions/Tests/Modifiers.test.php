@@ -20,15 +20,51 @@ class ModifiersTest extends TestCase {
 	// ── truncateWords ────────────────────────────────────────────────
 
 	/**
-	 * Truncates to word count when input has simple spaces.
+	 * Truncates to word count when input has normal single spaces.
 	 *
 	 * @test
 	 */
-	public function truncates_to_word_count_when_input_has_simple_spaces(): void {
+	public function truncates_to_word_count_when_input_has_normal_single_spaces(): void {
 		$modifier = Modifiers::get_modifier( 'truncateWords' );
 
 		$this->assertNotNull( $modifier );
 		$this->assertSame( 'The quick brown...', $modifier( 'The quick brown fox jumps', 3 ) );
+	}
+
+	/**
+	 * Truncates when input has multiple consecutive spaces.
+	 *
+	 * @test
+	 */
+	public function truncates_when_input_has_multiple_consecutive_spaces(): void {
+		$modifier = Modifiers::get_modifier( 'truncateWords' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( 'hello world foo...', $modifier( 'hello   world  foo  bar', 3 ) );
+	}
+
+	/**
+	 * Truncates when input has leading whitespace.
+	 *
+	 * @test
+	 */
+	public function truncates_when_input_has_leading_whitespace(): void {
+		$modifier = Modifiers::get_modifier( 'truncateWords' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( 'hello world foo...', $modifier( '  hello world foo bar', 3 ) );
+	}
+
+	/**
+	 * Truncates when input has trailing whitespace.
+	 *
+	 * @test
+	 */
+	public function truncates_when_input_has_trailing_whitespace(): void {
+		$modifier = Modifiers::get_modifier( 'truncateWords' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( 'hello world foo...', $modifier( 'hello world foo bar  ', 3 ) );
 	}
 
 	/**

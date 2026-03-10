@@ -77,7 +77,9 @@ export function getModifier(method: string): ModifierFn | undefined {
 				const ellipsis =
 					typeof args[1] === 'string' ? args[1] : '...';
 
-				const words = value.split(' ');
+				const trimmedValue = value.trim();
+				const words =
+					trimmedValue === '' ? [] : trimmedValue.split(/\s+/);
 				if (words.length <= wordCount) {
 					return value;
 				}
