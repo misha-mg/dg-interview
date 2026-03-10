@@ -164,6 +164,69 @@ class ModifiersTest extends TestCase {
 		$this->assertSame( 'Hi', $modifier( 'Hi', 10 ) );
 	}
 
+	// ── numberFormat ─────────────────────────────────────────────────
+
+	/**
+	 * Formats numbers with default separators and zero decimals.
+	 *
+	 * @test
+	 */
+	public function formats_numbers_with_default_separators_and_zero_decimals(): void {
+		$modifier = Modifiers::get_modifier( 'numberFormat' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( '1,235', $modifier( 1234.5 ) );
+	}
+
+	/**
+	 * Formats numbers with custom decimals and separators.
+	 *
+	 * @test
+	 */
+	public function formats_numbers_with_custom_decimals_and_separators(): void {
+		$modifier = Modifiers::get_modifier( 'numberFormat' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( '1,234.50', $modifier( 1234.5, 2, '.', ',' ) );
+		$this->assertSame( '1.235', $modifier( 1234.5, 0, ',', '.' ) );
+	}
+
+	/**
+	 * Accepts numeric strings as input.
+	 *
+	 * @test
+	 */
+	public function accepts_numeric_strings_as_input(): void {
+		$modifier = Modifiers::get_modifier( 'numberFormat' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( '9,876.54', $modifier( '9876.543', 2, '.', ',' ) );
+	}
+
+	/**
+	 * Rounds according to the requested decimal precision.
+	 *
+	 * @test
+	 */
+	public function rounds_according_to_the_requested_decimal_precision(): void {
+		$modifier = Modifiers::get_modifier( 'numberFormat' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( '1.01', $modifier( 1.005, 2, '.', ',' ) );
+	}
+
+	/**
+	 * Returns original value when input is not numeric.
+	 *
+	 * @test
+	 */
+	public function returns_original_value_when_input_is_not_numeric_for_number_format(): void {
+		$modifier = Modifiers::get_modifier( 'numberFormat' );
+
+		$this->assertNotNull( $modifier );
+		$this->assertSame( 'not-a-number', $modifier( 'not-a-number', 2, '.', ',' ) );
+	}
+
 	// ── Unknown modifier ─────────────────────────────────────────────
 
 	/**

@@ -124,9 +124,76 @@ export function getModifier(method: string): ModifierFn | undefined {
 				return value.slice(0, charCount) + ellipsis;
 			};
 
+		case 'numberFormat':
+			return (value: unknown, ...args: unknown[]) => {
+				const numericValue = parseNumericValue(value);
+				if (numericValue === undefined) {
+					return value;
+				}
+
+				const decimals =
+					typeof args[0] === 'number'
+						? Math.max(0, Math.trunc(args[0]))
+						: 0;
+				const decimalSeparator =
+					typeof args[1] === 'string' ? args[1] : '.';
+				const thousandsSeparator =
+					typeof args[2] === 'string' ? args[2] : ',';
+
+				return formatNumber(
+					numericValue,
+					decimals,
+					decimalSeparator,
+					thousandsSeparator,
+				);
+			};
+
 		default:
 			return undefined;
 	}
+}
+
+function parseNumericValue(value: unknown): number | undefined {
+	if (typeof value === 'number') {
+		return Number.isFinite(value) ? value : undefined;
+	}
+
+	if (typeof value !== 'string') {
+		return undefined;
+	}
+
+	const trimmedValue = value.trim();
+	if (trimmedValue === '') {
+		return undefined;
+	}
+
+	const numericValue = Number(trimmedValue);
+	return Number.isFinite(numericValue) ? numericValue : undefined;
+}
+
+function formatNumber(
+	value: number,
+	decimals: number,
+	decimalSeparator: string,
+	thousandsSeparator: string,
+): string {
+	const factor = 10 ** decimals;
+	const rounded =
+		Math.round((value + Math.sign(value) * Number.EPSILON) * factor) /
+		factor;
+	const [integerPart, decimalPart = ''] = rounded
+		.toFixed(decimals)
+		.split('.');
+	const sign = integerPart.startsWith('-') ? '-' : '';
+	const absoluteInteger = sign ? integerPart.slice(1) : integerPart;
+	const formattedInteger = absoluteInteger.replace(
+		/\B(?=(\d{3})+(?!\d))/g,
+		thousandsSeparator,
+	);
+
+	return decimals > 0
+		? `${sign}${formattedInteger}${decimalSeparator}${decimalPart}`
+		: `${sign}${formattedInteger}`;
 }
 
 /**

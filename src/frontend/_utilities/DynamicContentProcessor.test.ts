@@ -140,4 +140,14 @@ describe('DynamicContentProcessor', () => {
 			replaceTemplates('{this.missing.toUpperCase()}', sources),
 		).toBe('');
 	});
+
+	it('formats numeric values through a modifier expression', () => {
+		const sources: Source[] = [
+			{ key: 'this', source: { price: '1234.5' } },
+		];
+
+		expect(
+			replaceTemplates('{this.price.numberFormat(2, ".", ",")}', sources),
+		).toBe('1,234.50');
+	});
 });

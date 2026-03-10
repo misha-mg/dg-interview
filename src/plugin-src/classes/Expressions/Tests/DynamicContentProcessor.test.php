@@ -309,4 +309,25 @@ class DynamicContentProcessorTest extends WP_UnitTestCase {
 
 		$this->assertSame( '', $result );
 	}
+
+	/**
+	 * Formats numeric values through a modifier expression.
+	 *
+	 * @test
+	 */
+	public function formats_numeric_values_through_a_modifier_expression(): void {
+		$sources = array(
+			array(
+				'key'    => 'this',
+				'source' => array( 'price' => '1234.5' ),
+			),
+		);
+
+		$result = DynamicContentProcessor::replace_templates(
+			'{this.price.numberFormat(2, ".", ",")}',
+			$sources
+		);
+
+		$this->assertSame( '1,234.50', $result );
+	}
 }

@@ -156,6 +156,47 @@ class Modifiers {
 					return substr( $value, 0, $char_count ) . $ellipsis;
 				};
 
+			case 'numberFormat':
+				return function ( mixed $value, mixed ...$args ): mixed {
+					$numeric_value = null;
+
+					if ( is_int( $value ) || is_float( $value ) ) {
+						$numeric_value = (float) $value;
+					} elseif ( is_string( $value ) ) {
+						$trimmed_value = trim( $value );
+						if ( '' === $trimmed_value || ! is_numeric( $trimmed_value ) ) {
+							return $value;
+						}
+
+						$numeric_value = (float) $trimmed_value;
+					} else {
+						return $value;
+					}
+
+					$decimals            = 0;
+					$decimal_separator   = '.';
+					$thousands_separator = ',';
+
+					if ( isset( $args[0] ) && is_numeric( $args[0] ) ) {
+						$decimals = max( 0, (int) $args[0] );
+					}
+
+					if ( isset( $args[1] ) && is_string( $args[1] ) ) {
+						$decimal_separator = $args[1];
+					}
+
+					if ( isset( $args[2] ) && is_string( $args[2] ) ) {
+						$thousands_separator = $args[2];
+					}
+
+					return number_format(
+						$numeric_value,
+						$decimals,
+						$decimal_separator,
+						$thousands_separator
+					);
+				};
+
 			default:
 				return null;
 		}

@@ -90,6 +90,39 @@ describe('Modifiers', () => {
 		expect(modifier!('Hi', 10)).toBe('Hi');
 	});
 
+	// ── numberFormat ─────────────────────────────────────────────────
+
+	it('formats numbers with default separators and zero decimals', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!(1234.5)).toBe('1,235');
+	});
+
+	it('formats numbers with custom decimals and separators', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!(1234.5, 2, '.', ',')).toBe('1,234.50');
+		expect(modifier!(1234.5, 0, ',', '.')).toBe('1.235');
+	});
+
+	it('accepts numeric strings as input', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!('9876.543', 2, '.', ',')).toBe('9,876.54');
+	});
+
+	it('rounds according to the requested decimal precision', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!(1.005, 2, '.', ',')).toBe('1.01');
+	});
+
+	it('returns original value when input is not numeric for numberFormat', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!('not-a-number', 2, '.', ',')).toBe('not-a-number');
+	});
+
 	// ── Unknown modifier ─────────────────────────────────────────────
 
 	it('returns undefined when modifier not found', () => {
