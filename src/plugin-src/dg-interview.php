@@ -19,6 +19,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 $registry = new DgInterview\Blocks\BlockRegistry();
 $registry->register( new DgInterview\Blocks\DivBlock() );
 $registry->register( new DgInterview\Blocks\HeadingBlock() );
+$registry->register( new DgInterview\Blocks\LinkBlock() );
 $registry->register( new DgInterview\Blocks\ParagraphBlock() );
 
 new DgInterview\Blocks\BlockAnnotator();

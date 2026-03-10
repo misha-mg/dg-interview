@@ -16,6 +16,8 @@ use DgInterview\Blocks\BlockRegistry;
 use DgInterview\Blocks\DivBlock;
 use DgInterview\Blocks\HeadingBlock;
 use DgInterview\Blocks\HtmlElementDto;
+use DgInterview\Blocks\LinkBlock;
+use DgInterview\Blocks\ParagraphBlock;
 use WP_UnitTestCase;
 
 /**
@@ -41,6 +43,8 @@ class BlockIntegrationTest extends WP_UnitTestCase {
 		$this->registry = new BlockRegistry();
 		$this->registry->register( new HeadingBlock() );
 		$this->registry->register( new DivBlock() );
+		$this->registry->register( new LinkBlock() );
+		$this->registry->register( new ParagraphBlock() );
 	}
 
 	/**
@@ -69,5 +73,21 @@ class BlockIntegrationTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( '<h1>Title</h1>', $rendered );
 		$this->assertStringNotContainsString( '<h3>', $rendered );
+	}
+
+	/**
+	 * Paragraph inside link renders correctly after serialize round-trip.
+	 *
+	 * @test
+	 */
+	public function paragraph_inside_link_renders_correctly_after_serialize_round_trip(): void {
+		$link          = new LinkBlock();
+		$element       = new HtmlElementDto( 'a', '<p>Read more</p>', 'Read more', array( 'href' => '/about' ) );
+		$block_comment = $link->serialize_from_html( $element, $this->registry );
+		$rendered      = do_blocks( $block_comment );
+
+		$this->assertStringContainsString( '<a href="/about">', $rendered );
+		$this->assertStringContainsString( '<p>Read more</p>', $rendered );
+		$this->assertStringContainsString( '</a>', $rendered );
 	}
 }

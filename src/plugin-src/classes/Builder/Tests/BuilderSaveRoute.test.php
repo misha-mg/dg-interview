@@ -18,6 +18,7 @@ namespace DgInterview\Builder\Tests;
 
 use DgInterview\Blocks\BlockRegistry;
 use DgInterview\Blocks\DivBlock;
+use DgInterview\Blocks\LinkBlock;
 use DgInterview\Blocks\Tests\FakeBlock;
 use DgInterview\Builder\BuilderSaveRoute;
 use WP_UnitTestCase;
@@ -214,6 +215,31 @@ HTML;
 		$content = get_post( $post_id )->post_content;
 		$this->assertStringContainsString( '<!-- alpha /-->', $content );
 		$this->assertStringContainsString( '<!-- beta /-->', $content );
+	}
+
+	/**
+	 * Serializes anchor elements into link blocks with raw expression attributes.
+	 *
+	 * @test
+	 */
+	public function serializes_anchor_elements_into_link_blocks_with_raw_expression_attributes(): void {
+		$post_id      = $this->setup_page( '' );
+		$builder_html = '<a href="{this.slug}" target="_blank"><p>Read more</p></a>';
+
+		$registry = new BlockRegistry();
+		$registry->register( new LinkBlock() );
+		$registry->register( new FakeBlock( 'dg-interview/alpha', array( 'p' ), "<!-- alpha /-->\n\n" ) );
+
+		$route   = new BuilderSaveRoute( $registry );
+		$request = new \WP_REST_Request( 'POST', '/dg-interview/v1/posts/' . $post_id . '/content' );
+		$request->set_param( 'id', $post_id );
+		$request->set_param( 'html', $builder_html );
+		$route->save_content( $request );
+
+		$content = get_post( $post_id )->post_content;
+		$this->assertStringContainsString( '<!-- wp:dg-interview/link {"href":"{this.slug}","target":"_blank"} -->', $content );
+		$this->assertStringContainsString( '<!-- alpha /-->', $content );
+		$this->assertStringContainsString( '<!-- /wp:dg-interview/link -->', $content );
 	}
 
 	/**
